@@ -43,36 +43,18 @@ class Orchestrator:
 
     # --- Роли. Одна заполнена как образец, вторую добавляете вы (П3). ---
     ROLES: dict[str, dict] = {
-        "analyst": {
-            "description": "ищет факты в базе знаний и отвечает со ссылками на источники",
-            "temperature": 0.2,   # факты — низкая температура
-            "filters": {},        # {} = искать по всему индексу
-        },
-        # TODO (П3): вторая роль. Например:
-        # "editor": {
-        #     "description": "переписывает ответ аналитика в нужном тоне и формате",
-        #     "temperature": 0.7,
-        #     "filters": {},
-        # },
+        "analyst": {"description": "Ищет условия и сроки по всему корпусу для названного конкурса, не додумывает недостающие данные.", "temperature": 0.2, "filters": {}},
+        "clarifier": {"description": "Если не назван фонд или конкурс, задаёт один уточняющий вопрос вместо рискованного ответа; поиск общий, так как возможен любой конкурс.", "temperature": 0.1, "filters": {}},
+        "verifier": {"description": "По запросу на перепроверку сверяет условие с документом, может отказать в подтверждении; общий поиск для сверки разных конкурсов.", "temperature": 0.1, "filters": {}},
     }
-
     INITIAL_ROLE = "analyst"
     FALLBACK_ROLE = "analyst"
-
-    # --- Граф переходов: из какой роли в какие можно перейти (П3). ---
-    TRANSITIONS: dict[str, set[str]] = {
-        "analyst": {"analyst"},
-        # TODO (П3): опишите переходы для своих ролей.
-        # Автомат нужен именно для того, чтобы не любой переход был разрешён:
-        # например, из "editor" нельзя уйти в "editor" — редактировать нечего,
-        # пока аналитик не нашёл факты.
+    TRANSITIONS = {
+        "analyst": {"analyst", "clarifier", "verifier"},
+        "clarifier": {"analyst", "clarifier"},
+        "verifier": {"analyst", "clarifier"},
     }
-
-    # --- Какой интент какой ролью обслуживается (П3). ---
-    INTENT_TO_ROLE: dict[str, str] = {
-        "question": "analyst",
-        # TODO (П3): например "rewrite": "editor", "summarize": "editor"
-    }
+    INTENT_TO_ROLE = {"question": "analyst", "clarify": "clarifier", "verify": "verifier"}
 
     def __init__(self):
         self.tools = MCPTools()
@@ -94,7 +76,14 @@ class Orchestrator:
         На нераспознанной фразе верните "question" — пусть система отвечает,
         а не отказывается.
         """
-        raise NotImplementedError("П3: реализуйте определение интента")
+        t = " ".join(text.lower().replace("ё", "е").split())
+        if any(x in t for x in ("перепроверь", "проверь", "точно ли", "ты уверен", "подтверди")):
+            return "verify"
+        specific = any(x in t for x in ("отдельн", "молод", "старт"))
+        domain = any(x in t for x in ("грант", "конкурс", "заявк", "документ", "срок", "требован", "подпис", "руководител"))
+        if domain and not specific:
+            return "clarify"
+        return "question"
 
     # --- Готовая механика: менять не нужно ---
 
