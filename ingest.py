@@ -37,6 +37,7 @@ ingest.py — сбор исходных данных и наполнение в�
 """
 
 import hashlib
+import re
 from pathlib import Path
 
 import config
@@ -71,7 +72,9 @@ def clean_text(text: str) -> str:
     Подсказка: начните с re.sub(r"-\n", "", text) и r"\s+" -> " ", посмотрите
     на результат глазами и добавьте правила под свои исходные данные.
     """
-    raise NotImplementedError("П2: реализуйте очистку текста")
+    text = re.sub(r"(?<=\w)-[ \t]*\n[ \t]*(?=\w)", "", text)
+    text = re.sub(r"(?m)^\s*\d{1,3}\s*$", "", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def chunk_text(text: str, size: int = config.CHUNK_SIZE,
@@ -84,7 +87,16 @@ def chunk_text(text: str, size: int = config.CHUNK_SIZE,
     Следите за двумя вещами: шаг сдвига равен size - overlap (не size), и
     overlap обязан быть меньше size, иначе цикл не сойдётся.
     """
-    raise NotImplementedError("П2: реализуйте нарезку с перекрытием")
+    if size <= 0 or not 0 <= overlap < size:
+        raise ValueError("Требуется size > 0 и 0 <= overlap < size")
+    chunks = []
+    start = 0
+    while start < len(text):
+        chunks.append(text[start:start + size])
+        if start + size >= len(text):
+            break
+        start += size - overlap
+    return chunks
 
 
 def detect_category(text: str, source: str) -> str:
@@ -97,7 +109,14 @@ def detect_category(text: str, source: str) -> str:
     Достаточно правил по имени файла и ключевым словам — LLM здесь не нужна.
     Пустых категорий быть не должно: заведите рубрику по умолчанию.
     """
-    raise NotImplementedError("П2: реализуйте рубрикацию")
+    name = source.lower()
+    if name.startswith("rnf_groups_"):
+        return "rnf_groups"
+    if name.startswith("rnf_young_"):
+        return "rnf_young"
+    if name.startswith("fsi_start_"):
+        return "fsi_start"
+    return "general"
 
 
 # --- Сборка индекса: готова ---

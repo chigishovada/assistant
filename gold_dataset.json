@@ -1,37 +1,56 @@
 [
   {
     "id": 1,
-    "question": "ЗАМЕНИТЕ (П2): вопрос, ответ на который прямо есть в корпусе",
-    "expected_sources": ["имя_файла.pdf"],
+    "question": "Может ли руководить отдельной группой РНФ исследователь без ученой степени?",
+    "expected_sources": [
+      "rnf_groups_2027.pdf"
+    ],
     "expected": "",
     "type": "direct"
   },
   {
     "id": 2,
-    "question": "ЗАМЕНИТЕ (П2): вопрос, ответ на который лежит в другом файле",
-    "expected_sources": ["другой_файл.pdf"],
+    "question": "Руководителю молодежной группы РНФ уже 36 лет. Допустят ли его к конкурсу 2026 года?",
+    "expected_sources": [
+      "rnf_young_2026.pdf"
+    ],
     "expected": "",
     "type": "direct"
   },
   {
     "id": 3,
-    "question": "ЗАМЕНИТЕ (П2): вопрос на стыке двух разделов базы знаний",
-    "expected_sources": ["имя_файла.pdf", "другой_файл.pdf"],
+    "question": "Где в положении Старт-ИИ-1 указано, что писать в заявлении на участие?",
+    "expected_sources": [
+      "fsi_start_ai_2025.pdf"
+    ],
+    "expected": "",
+    "type": "direct"
+  },
+  {
+    "id": 4,
+    "question": "Чем отличается требование к ученой степени руководителя в двух конкурсах РНФ?",
+    "expected_sources": [
+      "rnf_groups_2027.pdf",
+      "rnf_young_2026.pdf"
+    ],
     "expected": "",
     "type": "cross_section"
   },
   {
-    "id": 4,
-    "question": "ЗАМЕНИТЕ (П2): вопрос с неоднозначной формулировкой",
-    "expected_sources": ["имя_файла.pdf"],
+    "id": 5,
+    "question": "Кто подписывает заявку РНФ, если мы подаем ее от университета, а не от себя?",
+    "expected_sources": [
+      "rnf_groups_2027.pdf",
+      "rnf_young_2026.pdf"
+    ],
     "expected": "",
     "type": "ambiguous"
   },
   {
-    "id": 5,
-    "question": "ЗАМЕНИТЕ (П2): вопрос, ответа на который в корпусе НЕТ",
+    "id": 6,
+    "question": "Какой курс евро будет завтра?",
     "expected_sources": [],
-    "expected": "В базе знаний нет ответа на этот вопрос",
+    "expected": "В базе знаний нет ответа на этот вопрос.",
     "type": "out_of_scope"
   }
 ]
