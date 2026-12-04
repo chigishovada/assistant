@@ -13,7 +13,6 @@ posthog<4
 pypdf==4.3.1
 
 # Протокол вызова инструментов
-mcp==1.2.0
 
 # LLM
 gigachat==0.1.35
@@ -22,3 +21,6 @@ requests==2.32.3
 # Каналы доставки
 streamlit==1.38.0
 vkbottle==4.5.2
+pydantic==2.11.10
+pydantic-settings==2.10.1
+mcp==1.2.0
